@@ -82,18 +82,33 @@ export default function MarkdownRenderer({ text }) {
         }
         if (el.type === "table") {
           const rows = el.lines.filter((l) => !l.match(/^\|[-\s|]+\|$/));
-          const headers = rows[0]?.split("|").filter((cell) => cell.trim()).map((cell) => cell.trim()) || [];
-          const body = rows.slice(1).map((row) => row.split("|").filter((cell) => cell.trim()).map((cell) => cell.trim()));
+          const headers =
+            rows[0]
+              ?.split("|")
+              .filter((cell) => cell.trim())
+              .map((cell) => cell.trim()) || [];
+          const body = rows.slice(1).map((row) =>
+            row
+              .split("|")
+              .filter((cell) => cell.trim())
+              .map((cell) => cell.trim()),
+          );
           return (
             <div key={idx} className="table-wrapper">
               <table>
                 <thead>
-                  <tr>{headers.map((header, hi) => <th key={hi}>{renderInline(header)}</th>)}</tr>
+                  <tr>
+                    {headers.map((header, hi) => (
+                      <th key={hi}>{renderInline(header)}</th>
+                    ))}
+                  </tr>
                 </thead>
                 <tbody>
                   {body.map((row, ri) => (
                     <tr key={ri}>
-                      {row.map((cell, ci) => <td key={ci}>{renderInline(cell)}</td>)}
+                      {row.map((cell, ci) => (
+                        <td key={ci}>{renderInline(cell)}</td>
+                      ))}
                     </tr>
                   ))}
                 </tbody>

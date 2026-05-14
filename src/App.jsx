@@ -1523,9 +1523,26 @@ function renderInline(text) {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
   return parts.map((part, idx) => {
     if (part.startsWith("**") && part.endsWith("**")) {
-      return <strong key={idx} style={{ color: "#ffd166" }}>{part.slice(2, -2)}</strong>;
+      return (
+        <strong key={idx} style={{ color: "#ffd166" }}>
+          {part.slice(2, -2)}
+        </strong>
+      );
     } else if (part.startsWith("`") && part.endsWith("`")) {
-      return <code key={idx} style={{ background: "rgba(255,255,255,0.1)", padding: "1px 5px", borderRadius: 3, fontSize: "0.9em", color: "#a8dadc" }}>{part.slice(1, -1)}</code>;
+      return (
+        <code
+          key={idx}
+          style={{
+            background: "rgba(255,255,255,0.1)",
+            padding: "1px 5px",
+            borderRadius: 3,
+            fontSize: "0.9em",
+            color: "#a8dadc",
+          }}
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
     }
     return part;
   });
@@ -1536,33 +1553,141 @@ function MarkdownRenderer({ text }) {
   return (
     <div>
       {elements.map((el, idx) => {
-        if (el.type === "h2") return <h2 key={idx} style={{ color: "#a8dadc", fontSize: "1.3rem", marginTop: "1.5rem", marginBottom: "0.5rem", borderBottom: "1px solid rgba(168,218,220,0.3)", paddingBottom: 4 }}>{el.content}</h2>;
-        if (el.type === "h3") return <h3 key={idx} style={{ color: "#ffd166", fontSize: "1.1rem", marginTop: "1.2rem", marginBottom: "0.3rem" }}>{el.content}</h3>;
-        if (el.type === "p") return <p key={idx} style={{ margin: "0.4rem 0", lineHeight: 1.7, color: "#e0e0e0" }}>{renderInline(el.content)}</p>;
-        if (el.type === "blockquote") return (
-          <div key={idx} style={{ borderLeft: "3px solid #ffd166", background: "rgba(255,209,102,0.08)", padding: "8px 14px", margin: "0.6rem 0", borderRadius: "0 6px 6px 0" }}>
-            <p style={{ margin: 0, color: "#ffd166", fontStyle: "italic" }}>{renderInline(el.content)}</p>
-          </div>
-        );
-        if (el.type === "ul") return (
-          <ul key={idx} style={{ margin: "0.4rem 0", paddingLeft: 20 }}>
-            {el.items.map((item, i) => <li key={i} style={{ color: "#e0e0e0", margin: "0.2rem 0", lineHeight: 1.6 }}>{renderInline(item)}</li>)}
-          </ul>
-        );
+        if (el.type === "h2")
+          return (
+            <h2
+              key={idx}
+              style={{
+                color: "#a8dadc",
+                fontSize: "1.3rem",
+                marginTop: "1.5rem",
+                marginBottom: "0.5rem",
+                borderBottom: "1px solid rgba(168,218,220,0.3)",
+                paddingBottom: 4,
+              }}
+            >
+              {el.content}
+            </h2>
+          );
+        if (el.type === "h3")
+          return (
+            <h3
+              key={idx}
+              style={{
+                color: "#ffd166",
+                fontSize: "1.1rem",
+                marginTop: "1.2rem",
+                marginBottom: "0.3rem",
+              }}
+            >
+              {el.content}
+            </h3>
+          );
+        if (el.type === "p")
+          return (
+            <p
+              key={idx}
+              style={{ margin: "0.4rem 0", lineHeight: 1.7, color: "#e0e0e0" }}
+            >
+              {renderInline(el.content)}
+            </p>
+          );
+        if (el.type === "blockquote")
+          return (
+            <div
+              key={idx}
+              style={{
+                borderLeft: "3px solid #ffd166",
+                background: "rgba(255,209,102,0.08)",
+                padding: "8px 14px",
+                margin: "0.6rem 0",
+                borderRadius: "0 6px 6px 0",
+              }}
+            >
+              <p style={{ margin: 0, color: "#ffd166", fontStyle: "italic" }}>
+                {renderInline(el.content)}
+              </p>
+            </div>
+          );
+        if (el.type === "ul")
+          return (
+            <ul key={idx} style={{ margin: "0.4rem 0", paddingLeft: 20 }}>
+              {el.items.map((item, i) => (
+                <li
+                  key={i}
+                  style={{
+                    color: "#e0e0e0",
+                    margin: "0.2rem 0",
+                    lineHeight: 1.6,
+                  }}
+                >
+                  {renderInline(item)}
+                </li>
+              ))}
+            </ul>
+          );
         if (el.type === "table") {
-          const rows = el.lines.filter(l => !l.match(/^\|[-\s|]+\|$/));
-          const headers = rows[0]?.split("|").filter(c => c.trim()).map(c => c.trim());
-          const body = rows.slice(1).map(r => r.split("|").filter(c => c.trim()).map(c => c.trim()));
+          const rows = el.lines.filter((l) => !l.match(/^\|[-\s|]+\|$/));
+          const headers = rows[0]
+            ?.split("|")
+            .filter((c) => c.trim())
+            .map((c) => c.trim());
+          const body = rows.slice(1).map((r) =>
+            r
+              .split("|")
+              .filter((c) => c.trim())
+              .map((c) => c.trim()),
+          );
           return (
             <div key={idx} style={{ overflowX: "auto", margin: "0.8rem 0" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.88rem" }}>
+              <table
+                style={{
+                  width: "100%",
+                  borderCollapse: "collapse",
+                  fontSize: "0.88rem",
+                }}
+              >
                 <thead>
-                  <tr>{headers?.map((h, i) => <th key={i} style={{ background: "rgba(168,218,220,0.15)", color: "#a8dadc", padding: "6px 10px", textAlign: "left", borderBottom: "1px solid rgba(168,218,220,0.3)" }}>{renderInline(h)}</th>)}</tr>
+                  <tr>
+                    {headers?.map((h, i) => (
+                      <th
+                        key={i}
+                        style={{
+                          background: "rgba(168,218,220,0.15)",
+                          color: "#a8dadc",
+                          padding: "6px 10px",
+                          textAlign: "left",
+                          borderBottom: "1px solid rgba(168,218,220,0.3)",
+                        }}
+                      >
+                        {renderInline(h)}
+                      </th>
+                    ))}
+                  </tr>
                 </thead>
                 <tbody>
                   {body.map((row, ri) => (
-                    <tr key={ri} style={{ background: ri % 2 === 0 ? "rgba(255,255,255,0.03)" : "transparent" }}>
-                      {row.map((cell, ci) => <td key={ci} style={{ padding: "5px 10px", borderBottom: "1px solid rgba(255,255,255,0.05)", color: "#e0e0e0" }}>{renderInline(cell)}</td>)}
+                    <tr
+                      key={ri}
+                      style={{
+                        background:
+                          ri % 2 === 0
+                            ? "rgba(255,255,255,0.03)"
+                            : "transparent",
+                      }}
+                    >
+                      {row.map((cell, ci) => (
+                        <td
+                          key={ci}
+                          style={{
+                            padding: "5px 10px",
+                            borderBottom: "1px solid rgba(255,255,255,0.05)",
+                            color: "#e0e0e0",
+                          }}
+                        >
+                          {renderInline(cell)}
+                        </td>
+                      ))}
                     </tr>
                   ))}
                 </tbody>
@@ -1578,7 +1703,9 @@ function MarkdownRenderer({ text }) {
 
 function hexToRgb(hex) {
   const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  return result ? `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}` : null;
+  return result
+    ? `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}`
+    : null;
 }
 
 export default function PhysiologyApp() {
@@ -1592,31 +1719,64 @@ export default function PhysiologyApp() {
   const section = chapter.sections[activeSection];
 
   return (
-    <div style={{ display: "flex", height: "100vh", fontFamily: "'Georgia', serif", background: "#0d1117", color: "#e0e0e0", overflow: "hidden" }}>
+    <div
+      style={{
+        display: "flex",
+        height: "100vh",
+        fontFamily: "'Georgia', serif",
+        background: "#0d1117",
+        color: "#e0e0e0",
+        overflow: "hidden",
+      }}
+    >
       {/* Sidebar */}
-      <div style={{
-        width: sidebarOpen ? 260 : 0,
-        minWidth: sidebarOpen ? 260 : 0,
-        background: "#161b22",
-        borderRight: "1px solid rgba(255,255,255,0.07)",
-        overflowY: "auto",
-        overflowX: "hidden",
-        transition: "all 0.3s ease",
-        flexShrink: 0,
-      }}>
-        <div style={{ padding: "16px 12px 8px", borderBottom: "1px solid rgba(255,255,255,0.07)" }}>
-          <div style={{ fontSize: "0.65rem", letterSpacing: 3, color: "#666", textTransform: "uppercase", marginBottom: 4 }}>MBBS Physiology</div>
-          <div style={{ fontSize: "1rem", fontWeight: "bold", color: "#a8dadc" }}>Complete Guide</div>
+      <div
+        style={{
+          width: sidebarOpen ? 260 : 0,
+          minWidth: sidebarOpen ? 260 : 0,
+          background: "#161b22",
+          borderRight: "1px solid rgba(255,255,255,0.07)",
+          overflowY: "auto",
+          overflowX: "hidden",
+          transition: "all 0.3s ease",
+          flexShrink: 0,
+        }}
+      >
+        <div
+          style={{
+            padding: "16px 12px 8px",
+            borderBottom: "1px solid rgba(255,255,255,0.07)",
+          }}
+        >
+          <div
+            style={{
+              fontSize: "0.65rem",
+              letterSpacing: 3,
+              color: "#666",
+              textTransform: "uppercase",
+              marginBottom: 4,
+            }}
+          >
+            MBBS Physiology
+          </div>
+          <div
+            style={{ fontSize: "1rem", fontWeight: "bold", color: "#a8dadc" }}
+          >
+            Complete Guide
+          </div>
         </div>
         {chapters.map((ch, ci) => (
-          <div key={ch.id} style={{ marginBottom: expandedChapters.includes(ci) ? 0 : 0 }}>
+          <div
+            key={ch.id}
+            style={{ marginBottom: expandedChapters.includes(ci) ? 0 : 0 }}
+          >
             <div
               onClick={() => {
                 setActiveChapter(ci);
                 setActiveSection(0);
                 setShowSummary(false);
                 if (expandedChapters.includes(ci)) {
-                  setExpandedChapters(expandedChapters.filter(i => i !== ci));
+                  setExpandedChapters(expandedChapters.filter((i) => i !== ci));
                 } else {
                   setExpandedChapters([...expandedChapters, ci]);
                 }
@@ -1624,8 +1784,14 @@ export default function PhysiologyApp() {
               style={{
                 padding: "10px 14px",
                 cursor: "pointer",
-                background: activeChapter === ci ? `linear-gradient(90deg, ${ch.color}22, transparent)` : "transparent",
-                borderLeft: activeChapter === ci ? `3px solid ${ch.color}` : "3px solid transparent",
+                background:
+                  activeChapter === ci
+                    ? `linear-gradient(90deg, ${ch.color}22, transparent)`
+                    : "transparent",
+                borderLeft:
+                  activeChapter === ci
+                    ? `3px solid ${ch.color}`
+                    : "3px solid transparent",
                 transition: "all 0.2s",
                 display: "flex",
                 justifyContent: "space-between",
@@ -1633,34 +1799,50 @@ export default function PhysiologyApp() {
               }}
             >
               <div style={{ display: "flex", alignItems: "center" }}>
-                <span style={{ fontSize: "0.85rem", marginRight: 8 }}>{ch.icon}</span>
-                <span style={{ fontSize: "0.82rem", color: activeChapter === ci ? ch.color : "#999", fontWeight: activeChapter === ci ? "bold" : "normal" }}>{ch.title}</span>
+                <span style={{ fontSize: "0.85rem", marginRight: 8 }}>
+                  {ch.icon}
+                </span>
+                <span
+                  style={{
+                    fontSize: "0.82rem",
+                    color: activeChapter === ci ? ch.color : "#999",
+                    fontWeight: activeChapter === ci ? "bold" : "normal",
+                  }}
+                >
+                  {ch.title}
+                </span>
               </div>
-              <span style={{
-                fontSize: "0.7rem",
-                color: "#666",
-                transform: expandedChapters.includes(ci) ? "rotate(90deg)" : "rotate(0deg)",
-                transition: "transform 0.2s",
-              }}>
+              <span
+                style={{
+                  fontSize: "0.7rem",
+                  color: "#666",
+                  transform: expandedChapters.includes(ci)
+                    ? "rotate(90deg)"
+                    : "rotate(0deg)",
+                  transition: "transform 0.2s",
+                }}
+              >
                 ▶
               </span>
             </div>
             {expandedChapters.includes(ci) && (
-              <div style={{
-                background: "rgba(255,255,255,0.02)",
-                borderLeft: `1px solid ${ch.color}44`,
-                marginLeft: 14,
-                paddingLeft: 10,
-                transition: "all 0.3s ease-out",
-                maxHeight: expandedChapters.includes(ci) ? "500px" : "0",
-                overflow: "hidden",
-              }}>
+              <div
+                style={{
+                  background: "rgba(255,255,255,0.02)",
+                  borderLeft: `1px solid ${ch.color}44`,
+                  marginLeft: 14,
+                  paddingLeft: 10,
+                  transition: "all 0.3s ease-out",
+                  maxHeight: expandedChapters.includes(ci) ? "500px" : "0",
+                  overflow: "hidden",
+                }}
+              >
                 {ch.sections.map((s, si) => (
                   <div
                     key={si}
-                    onClick={() => { 
-                      setActiveSection(si); 
-                      setShowSummary(false); 
+                    onClick={() => {
+                      setActiveSection(si);
+                      setShowSummary(false);
                       if (!expandedChapters.includes(ci)) {
                         setExpandedChapters([...expandedChapters, ci]);
                       }
@@ -1669,11 +1851,18 @@ export default function PhysiologyApp() {
                       padding: "6px 10px",
                       cursor: "pointer",
                       fontSize: "0.76rem",
-                      color: activeSection === si && !showSummary ? "#fff" : "#888",
-                      background: activeSection === si && !showSummary ? `rgba(${hexToRgb(ch.color)}, 0.1)` : "transparent",
+                      color:
+                        activeSection === si && !showSummary ? "#fff" : "#888",
+                      background:
+                        activeSection === si && !showSummary
+                          ? `rgba(${hexToRgb(ch.color)}, 0.1)`
+                          : "transparent",
                       borderRadius: 4,
                       margin: "2px 0",
-                      borderLeft: activeSection === si && !showSummary ? `2px solid ${ch.color}` : "2px solid transparent",
+                      borderLeft:
+                        activeSection === si && !showSummary
+                          ? `2px solid ${ch.color}`
+                          : "2px solid transparent",
                       transition: "all 0.2s",
                     }}
                   >
@@ -1692,10 +1881,14 @@ export default function PhysiologyApp() {
                     cursor: "pointer",
                     fontSize: "0.76rem",
                     color: showSummary ? "#ffd166" : "#888",
-                    background: showSummary ? "rgba(255,209,102,0.08)" : "transparent",
+                    background: showSummary
+                      ? "rgba(255,209,102,0.08)"
+                      : "transparent",
                     borderRadius: 4,
                     margin: "2px 0",
-                    borderLeft: showSummary ? "2px solid #ffd166" : "2px solid transparent",
+                    borderLeft: showSummary
+                      ? "2px solid #ffd166"
+                      : "2px solid transparent",
                     transition: "all 0.2s",
                   }}
                 >
@@ -1708,39 +1901,92 @@ export default function PhysiologyApp() {
       </div>
 
       {/* Main Content */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
-        {/* Header */}
-        <div style={{
-          padding: "12px 20px",
-          background: "#161b22",
-          borderBottom: "1px solid rgba(255,255,255,0.07)",
+      <div
+        style={{
+          flex: 1,
           display: "flex",
-          alignItems: "center",
-          gap: 12,
-        }}>
+          flexDirection: "column",
+          overflow: "hidden",
+        }}
+      >
+        {/* Header */}
+        <div
+          style={{
+            padding: "12px 20px",
+            background: "#161b22",
+            borderBottom: "1px solid rgba(255,255,255,0.07)",
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+          }}
+        >
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            style={{ background: "none", border: "none", color: "#666", cursor: "pointer", fontSize: "1.1rem", padding: 0 }}
-          >☰</button>
+            style={{
+              background: "none",
+              border: "none",
+              color: "#666",
+              cursor: "pointer",
+              fontSize: "1.1rem",
+              padding: 0,
+            }}
+          >
+            ☰
+          </button>
           <span style={{ fontSize: "1.4rem" }}>{chapter.icon}</span>
           <div>
-            <div style={{ fontSize: "0.65rem", color: "#666", letterSpacing: 2, textTransform: "uppercase" }}>{chapter.title}</div>
-            <div style={{ fontSize: "1rem", fontWeight: "bold", color: chapter.color }}>
+            <div
+              style={{
+                fontSize: "0.65rem",
+                color: "#666",
+                letterSpacing: 2,
+                textTransform: "uppercase",
+              }}
+            >
+              {chapter.title}
+            </div>
+            <div
+              style={{
+                fontSize: "1rem",
+                fontWeight: "bold",
+                color: chapter.color,
+              }}
+            >
               {showSummary ? "Chapter Summary" : section.title}
             </div>
           </div>
           <div style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
             {activeSection > 0 && !showSummary && (
               <button
-                onClick={() => setActiveSection(s => s - 1)}
-                style={{ background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", color: "#999", padding: "5px 12px", borderRadius: 6, cursor: "pointer", fontSize: "0.8rem" }}
-              >← Prev</button>
+                onClick={() => setActiveSection((s) => s - 1)}
+                style={{
+                  background: "rgba(255,255,255,0.05)",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  color: "#999",
+                  padding: "5px 12px",
+                  borderRadius: 6,
+                  cursor: "pointer",
+                  fontSize: "0.8rem",
+                }}
+              >
+                ← Prev
+              </button>
             )}
             {!showSummary && activeSection < chapter.sections.length - 1 && (
               <button
-                onClick={() => setActiveSection(s => s + 1)}
-                style={{ background: chapter.color + "22", border: `1px solid ${chapter.color}44`, color: chapter.color, padding: "5px 12px", borderRadius: 6, cursor: "pointer", fontSize: "0.8rem" }}
-              >Next →</button>
+                onClick={() => setActiveSection((s) => s + 1)}
+                style={{
+                  background: chapter.color + "22",
+                  border: `1px solid ${chapter.color}44`,
+                  color: chapter.color,
+                  padding: "5px 12px",
+                  borderRadius: 6,
+                  cursor: "pointer",
+                  fontSize: "0.8rem",
+                }}
+              >
+                Next →
+              </button>
             )}
           </div>
         </div>
@@ -1750,23 +1996,100 @@ export default function PhysiologyApp() {
           {showSummary ? (
             <div>
               <div style={{ marginBottom: 20 }}>
-                <div style={{ fontSize: "1.1rem", color: "#ffd166", fontWeight: "bold", marginBottom: 12 }}>⭐ Key Points</div>
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <div
+                  style={{
+                    fontSize: "1.1rem",
+                    color: "#ffd166",
+                    fontWeight: "bold",
+                    marginBottom: 12,
+                  }}
+                >
+                  ⭐ Key Points
+                </div>
+                <div
+                  style={{ display: "flex", flexDirection: "column", gap: 8 }}
+                >
                   {chapter.summary.keyPoints.map((pt, i) => (
-                    <div key={i} style={{ display: "flex", gap: 10, background: "rgba(255,255,255,0.03)", padding: "8px 12px", borderRadius: 6, borderLeft: `3px solid ${chapter.color}` }}>
-                      <span style={{ color: chapter.color, fontWeight: "bold", minWidth: 20 }}>{i + 1}.</span>
-                      <span style={{ color: "#e0e0e0", fontSize: "0.88rem", lineHeight: 1.6 }}>{pt}</span>
+                    <div
+                      key={i}
+                      style={{
+                        display: "flex",
+                        gap: 10,
+                        background: "rgba(255,255,255,0.03)",
+                        padding: "8px 12px",
+                        borderRadius: 6,
+                        borderLeft: `3px solid ${chapter.color}`,
+                      }}
+                    >
+                      <span
+                        style={{
+                          color: chapter.color,
+                          fontWeight: "bold",
+                          minWidth: 20,
+                        }}
+                      >
+                        {i + 1}.
+                      </span>
+                      <span
+                        style={{
+                          color: "#e0e0e0",
+                          fontSize: "0.88rem",
+                          lineHeight: 1.6,
+                        }}
+                      >
+                        {pt}
+                      </span>
                     </div>
                   ))}
                 </div>
               </div>
               <div>
-                <div style={{ fontSize: "1.1rem", color: "#ffd166", fontWeight: "bold", marginBottom: 12 }}>🔢 Important Numbers</div>
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 10 }}>
+                <div
+                  style={{
+                    fontSize: "1.1rem",
+                    color: "#ffd166",
+                    fontWeight: "bold",
+                    marginBottom: 12,
+                  }}
+                >
+                  🔢 Important Numbers
+                </div>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns:
+                      "repeat(auto-fill, minmax(200px, 1fr))",
+                    gap: 10,
+                  }}
+                >
                   {chapter.summary.importantNumbers.map((num, i) => (
-                    <div key={i} style={{ background: `${chapter.color}11`, border: `1px solid ${chapter.color}33`, borderRadius: 8, padding: "10px 12px" }}>
-                      <div style={{ fontSize: "0.72rem", color: "#888", marginBottom: 4 }}>{num.label}</div>
-                      <div style={{ fontSize: "1rem", fontWeight: "bold", color: chapter.color }}>{num.value}</div>
+                    <div
+                      key={i}
+                      style={{
+                        background: `${chapter.color}11`,
+                        border: `1px solid ${chapter.color}33`,
+                        borderRadius: 8,
+                        padding: "10px 12px",
+                      }}
+                    >
+                      <div
+                        style={{
+                          fontSize: "0.72rem",
+                          color: "#888",
+                          marginBottom: 4,
+                        }}
+                      >
+                        {num.label}
+                      </div>
+                      <div
+                        style={{
+                          fontSize: "1rem",
+                          fontWeight: "bold",
+                          color: chapter.color,
+                        }}
+                      >
+                        {num.value}
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -1774,16 +2097,50 @@ export default function PhysiologyApp() {
             </div>
           ) : (
             <div>
-              <div style={{ background: "#161b22", borderRadius: 10, padding: "16px 20px", marginBottom: 16, border: "1px solid rgba(255,255,255,0.06)" }}>
+              <div
+                style={{
+                  background: "#161b22",
+                  borderRadius: 10,
+                  padding: "16px 20px",
+                  marginBottom: 16,
+                  border: "1px solid rgba(255,255,255,0.06)",
+                }}
+              >
                 <MarkdownRenderer text={section.content} />
               </div>
               {section.clinical && (
-                <div style={{ background: "rgba(230,57,70,0.08)", border: "1px solid rgba(230,57,70,0.25)", borderRadius: 10, padding: "14px 18px" }}>
-                  <div style={{ fontSize: "0.85rem", fontWeight: "bold", color: "#e63946", marginBottom: 8 }}>🏥 Clinical Correlations & Applied Aspects</div>
-                  <div style={{ fontSize: "0.88rem", lineHeight: 1.8, color: "#e0e0e0" }}>
-                    {section.clinical.split("\n").map((line, i) => (
-                      line.trim() ? <p key={i} style={{ margin: "0.3rem 0" }}>{renderInline(line)}</p> : null
-                    ))}
+                <div
+                  style={{
+                    background: "rgba(230,57,70,0.08)",
+                    border: "1px solid rgba(230,57,70,0.25)",
+                    borderRadius: 10,
+                    padding: "14px 18px",
+                  }}
+                >
+                  <div
+                    style={{
+                      fontSize: "0.85rem",
+                      fontWeight: "bold",
+                      color: "#e63946",
+                      marginBottom: 8,
+                    }}
+                  >
+                    🏥 Clinical Correlations & Applied Aspects
+                  </div>
+                  <div
+                    style={{
+                      fontSize: "0.88rem",
+                      lineHeight: 1.8,
+                      color: "#e0e0e0",
+                    }}
+                  >
+                    {section.clinical.split("\n").map((line, i) =>
+                      line.trim() ? (
+                        <p key={i} style={{ margin: "0.3rem 0" }}>
+                          {renderInline(line)}
+                        </p>
+                      ) : null,
+                    )}
                   </div>
                 </div>
               )}
@@ -1793,23 +2150,39 @@ export default function PhysiologyApp() {
 
         {/* Section Navigator */}
         {!showSummary && (
-          <div style={{ padding: "10px 20px", borderTop: "1px solid rgba(255,255,255,0.07)", display: "flex", gap: 6, overflowX: "auto" }}>
+          <div
+            style={{
+              padding: "10px 20px",
+              borderTop: "1px solid rgba(255,255,255,0.07)",
+              display: "flex",
+              gap: 6,
+              overflowX: "auto",
+            }}
+          >
             {chapter.sections.map((s, si) => (
               <button
                 key={si}
-                onClick={() => { setActiveSection(si); setShowSummary(false); }}
+                onClick={() => {
+                  setActiveSection(si);
+                  setShowSummary(false);
+                }}
                 style={{
                   padding: "4px 10px",
                   borderRadius: 20,
                   border: "none",
                   cursor: "pointer",
                   fontSize: "0.72rem",
-                  background: activeSection === si ? chapter.color : "rgba(255,255,255,0.06)",
+                  background:
+                    activeSection === si
+                      ? chapter.color
+                      : "rgba(255,255,255,0.06)",
                   color: activeSection === si ? "#000" : "#666",
                   whiteSpace: "nowrap",
                   fontWeight: activeSection === si ? "bold" : "normal",
                 }}
-              >{s.title}</button>
+              >
+                {s.title}
+              </button>
             ))}
             <button
               onClick={() => setShowSummary(true)}
@@ -1823,7 +2196,9 @@ export default function PhysiologyApp() {
                 color: showSummary ? "#000" : "#666",
                 whiteSpace: "nowrap",
               }}
-            >📋 Summary</button>
+            >
+              📋 Summary
+            </button>
           </div>
         )}
       </div>

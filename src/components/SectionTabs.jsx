@@ -14,7 +14,9 @@ export default function SectionTabs({
           type="button"
           className={`section-tab ${activeSection === index ? "active" : ""}`}
           onClick={() => onSelectSection(index)}
-          style={activeSection === index ? { backgroundColor: chapterColor } : null}
+          style={
+            activeSection === index ? { backgroundColor: chapterColor } : null
+          }
           aria-pressed={activeSection === index && !showSummary}
         >
           {section.title}

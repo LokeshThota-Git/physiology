@@ -9,7 +9,9 @@ export default function Sidebar({
   sidebarOpen,
 }) {
   return (
-    <aside className={`app-sidebar ${sidebarOpen ? "app-sidebar--open" : "app-sidebar--collapsed"}`}>
+    <aside
+      className={`app-sidebar ${sidebarOpen ? "app-sidebar--open" : "app-sidebar--collapsed"}`}
+    >
       <div className="sidebar-brand">
         <span className="brand-tag">MBBS Physiology</span>
         <strong>Complete Guide</strong>
@@ -24,7 +26,9 @@ export default function Sidebar({
               onClick={() => onSelectChapter(index)}
               aria-pressed={activeChapter === index}
             >
-              <span className="chapter-icon" aria-hidden="true">{chapter.icon}</span>
+              <span className="chapter-icon" aria-hidden="true">
+                {chapter.icon}
+              </span>
               <span>{chapter.title}</span>
             </button>
 
