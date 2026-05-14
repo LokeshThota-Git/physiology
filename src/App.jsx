@@ -1,4 +1,15 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import {
+  FaBars,
+  FaChevronRight,
+  FaArrowLeft,
+  FaArrowRight,
+  FaStar,
+  FaHashtag,
+  FaHospital,
+  FaListAlt,
+  FaBookOpen,
+} from "react-icons/fa";
 
 const chapters = [
   {
@@ -1524,21 +1535,16 @@ function renderInline(text) {
   return parts.map((part, idx) => {
     if (part.startsWith("**") && part.endsWith("**")) {
       return (
-        <strong key={idx} style={{ color: "#ffd166" }}>
+        <strong key={idx} className="text-slate-100 font-semibold">
           {part.slice(2, -2)}
         </strong>
       );
-    } else if (part.startsWith("`") && part.endsWith("`")) {
+    }
+    if (part.startsWith("`") && part.endsWith("`")) {
       return (
         <code
           key={idx}
-          style={{
-            background: "rgba(255,255,255,0.1)",
-            padding: "1px 5px",
-            borderRadius: 3,
-            fontSize: "0.9em",
-            color: "#a8dadc",
-          }}
+          className="rounded bg-slate-800 px-1.5 py-0.5 text-[0.85rem] font-mono text-slate-200"
         >
           {part.slice(1, -1)}
         </code>
@@ -1550,117 +1556,87 @@ function renderInline(text) {
 
 function MarkdownRenderer({ text }) {
   const elements = parseMarkdown(text);
+
   return (
-    <div>
+    <div className="markdown-content space-y-6 text-slate-200">
       {elements.map((el, idx) => {
-        if (el.type === "h2")
+        if (el.type === "h2") {
           return (
             <h2
               key={idx}
-              style={{
-                color: "#a8dadc",
-                fontSize: "1.3rem",
-                marginTop: "1.5rem",
-                marginBottom: "0.5rem",
-                borderBottom: "1px solid rgba(168,218,220,0.3)",
-                paddingBottom: 4,
-              }}
+              className="text-xl font-semibold text-slate-100 border-b border-slate-800 pb-3"
             >
               {el.content}
             </h2>
           );
-        if (el.type === "h3")
+        }
+
+        if (el.type === "h3") {
           return (
-            <h3
-              key={idx}
-              style={{
-                color: "#ffd166",
-                fontSize: "1.1rem",
-                marginTop: "1.2rem",
-                marginBottom: "0.3rem",
-              }}
-            >
+            <h3 key={idx} className="text-lg font-semibold text-sky-300">
               {el.content}
             </h3>
           );
-        if (el.type === "p")
+        }
+
+        if (el.type === "p") {
           return (
-            <p
-              key={idx}
-              style={{ margin: "0.4rem 0", lineHeight: 1.7, color: "#e0e0e0" }}
-            >
+            <p key={idx} className="text-base leading-7 text-slate-300">
               {renderInline(el.content)}
             </p>
           );
-        if (el.type === "blockquote")
+        }
+
+        if (el.type === "blockquote") {
           return (
-            <div
+            <blockquote
               key={idx}
-              style={{
-                borderLeft: "3px solid #ffd166",
-                background: "rgba(255,209,102,0.08)",
-                padding: "8px 14px",
-                margin: "0.6rem 0",
-                borderRadius: "0 6px 6px 0",
-              }}
+              className="rounded-3xl border-l-4 border-sky-400 bg-slate-900/80 p-4 italic text-slate-300"
             >
-              <p style={{ margin: 0, color: "#ffd166", fontStyle: "italic" }}>
-                {renderInline(el.content)}
-              </p>
-            </div>
+              {renderInline(el.content)}
+            </blockquote>
           );
-        if (el.type === "ul")
+        }
+
+        if (el.type === "ul") {
           return (
-            <ul key={idx} style={{ margin: "0.4rem 0", paddingLeft: 20 }}>
-              {el.items.map((item, i) => (
-                <li
-                  key={i}
-                  style={{
-                    color: "#e0e0e0",
-                    margin: "0.2rem 0",
-                    lineHeight: 1.6,
-                  }}
-                >
+            <ul key={idx} className="list-disc space-y-2 pl-5 text-slate-300">
+              {el.items.map((item, itemIdx) => (
+                <li key={itemIdx} className="leading-7">
                   {renderInline(item)}
                 </li>
               ))}
             </ul>
           );
+        }
+
         if (el.type === "table") {
-          const rows = el.lines.filter((l) => !l.match(/^\|[-\s|]+\|$/));
+          const rows = el.lines.filter((line) => !line.match(/^\|[-\s|]+\|$/));
           const headers = rows[0]
             ?.split("|")
-            .filter((c) => c.trim())
-            .map((c) => c.trim());
-          const body = rows.slice(1).map((r) =>
-            r
+            .filter((cell) => cell.trim())
+            .map((cell) => cell.trim());
+          const body = rows.slice(1).map((row) =>
+            row
               .split("|")
-              .filter((c) => c.trim())
-              .map((c) => c.trim()),
+              .filter((cell) => cell.trim())
+              .map((cell) => cell.trim()),
           );
+
           return (
-            <div key={idx} style={{ overflowX: "auto", margin: "0.8rem 0" }}>
-              <table
-                style={{
-                  width: "100%",
-                  borderCollapse: "collapse",
-                  fontSize: "0.88rem",
-                }}
-              >
+            <div
+              key={idx}
+              className="overflow-x-auto rounded-3xl border border-slate-800 bg-slate-950/70 p-2"
+            >
+              <table className="min-w-full border-collapse text-sm text-slate-200">
                 <thead>
                   <tr>
-                    {headers?.map((h, i) => (
+                    {headers?.map((header, hi) => (
                       <th
-                        key={i}
-                        style={{
-                          background: "rgba(168,218,220,0.15)",
-                          color: "#a8dadc",
-                          padding: "6px 10px",
-                          textAlign: "left",
-                          borderBottom: "1px solid rgba(168,218,220,0.3)",
-                        }}
+                        key={hi}
+                        className="border-b border-slate-800 px-4 py-3 text-left font-semibold text-slate-100"
                       >
-                        {renderInline(h)}
+                        {renderInline(header)}
                       </th>
                     ))}
                   </tr>
@@ -1669,21 +1645,14 @@ function MarkdownRenderer({ text }) {
                   {body.map((row, ri) => (
                     <tr
                       key={ri}
-                      style={{
-                        background:
-                          ri % 2 === 0
-                            ? "rgba(255,255,255,0.03)"
-                            : "transparent",
-                      }}
+                      className={
+                        ri % 2 === 0 ? "bg-slate-950/50" : "bg-slate-900/50"
+                      }
                     >
                       {row.map((cell, ci) => (
                         <td
                           key={ci}
-                          style={{
-                            padding: "5px 10px",
-                            borderBottom: "1px solid rgba(255,255,255,0.05)",
-                            color: "#e0e0e0",
-                          }}
+                          className="border-b border-slate-800 px-4 py-3 text-slate-300"
                         >
                           {renderInline(cell)}
                         </td>
@@ -1695,512 +1664,346 @@ function MarkdownRenderer({ text }) {
             </div>
           );
         }
+
         return null;
       })}
     </div>
   );
 }
 
-function hexToRgb(hex) {
-  const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-  return result
-    ? `${parseInt(result[1], 16)}, ${parseInt(result[2], 16)}, ${parseInt(result[3], 16)}`
-    : null;
-}
-
-export default function PhysiologyApp() {
+export default function App() {
   const [activeChapter, setActiveChapter] = useState(0);
   const [activeSection, setActiveSection] = useState(0);
   const [showSummary, setShowSummary] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [expandedChapters, setExpandedChapters] = useState([0]); // array of expanded chapter indices
+  const [isMobile, setIsMobile] = useState(false);
+
+  // Detect mobile and set initial sidebar state
+  useEffect(() => {
+    const checkMobile = () => {
+      const mobile = window.innerWidth < 1024;
+      setIsMobile(mobile);
+      // On desktop open by default; on mobile keep closed
+      if (!mobile) {
+        setSidebarOpen(true);
+      }
+    };
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
+
+  const closeSidebarOnMobile = () => {
+    if (window.innerWidth < 1024) setSidebarOpen(false);
+  };
 
   const chapter = chapters[activeChapter];
   const section = chapter.sections[activeSection];
 
   return (
-    <div
-      style={{
-        display: "flex",
-        height: "100vh",
-        fontFamily: "'Georgia', serif",
-        background: "#0d1117",
-        color: "#e0e0e0",
-        overflow: "hidden",
-      }}
-    >
-      {/* Sidebar */}
-      <div
-        style={{
-          width: sidebarOpen ? 260 : 0,
-          minWidth: sidebarOpen ? 260 : 0,
-          background: "#161b22",
-          borderRight: "1px solid rgba(255,255,255,0.07)",
-          overflowY: "auto",
-          overflowX: "hidden",
-          transition: "all 0.3s ease",
-          flexShrink: 0,
-        }}
-      >
+    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans">
+      {/* Mobile sidebar backdrop */}
+      {isMobile && sidebarOpen && (
         <div
-          style={{
-            padding: "16px 12px 8px",
-            borderBottom: "1px solid rgba(255,255,255,0.07)",
-          }}
+          className="fixed inset-0 z-30 bg-black/60 backdrop-blur-sm"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+      <div className="flex h-screen min-h-screen overflow-hidden">
+        <aside
+          className={`shrink-0 overflow-hidden transition-all duration-300 bg-slate-900 border-r border-slate-800 ${
+            isMobile
+              ? `fixed inset-y-0 left-0 z-40 h-full ${
+                  sidebarOpen ? "w-72 translate-x-0" : "w-72 -translate-x-full"
+                } transform transition-transform`
+              : sidebarOpen
+              ? "w-72"
+              : "w-0"
+          }`}
         >
-          <div
-            style={{
-              fontSize: "0.65rem",
-              letterSpacing: 3,
-              color: "#666",
-              textTransform: "uppercase",
-              marginBottom: 4,
-            }}
-          >
-            MBBS Physiology
-          </div>
-          <div
-            style={{ fontSize: "1rem", fontWeight: "bold", color: "#a8dadc" }}
-          >
-            Complete Guide
-          </div>
-        </div>
-        {chapters.map((ch, ci) => (
-          <div
-            key={ch.id}
-            style={{ marginBottom: expandedChapters.includes(ci) ? 0 : 0 }}
-          >
-            <div
-              onClick={() => {
-                setActiveChapter(ci);
-                setActiveSection(0);
-                setShowSummary(false);
-                if (expandedChapters.includes(ci)) {
-                  setExpandedChapters(expandedChapters.filter((i) => i !== ci));
-                } else {
-                  setExpandedChapters([...expandedChapters, ci]);
-                }
-              }}
-              style={{
-                padding: "10px 14px",
-                cursor: "pointer",
-                background:
-                  activeChapter === ci
-                    ? `linear-gradient(90deg, ${ch.color}22, transparent)`
-                    : "transparent",
-                borderLeft:
-                  activeChapter === ci
-                    ? `3px solid ${ch.color}`
-                    : "3px solid transparent",
-                transition: "all 0.2s",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-              }}
-            >
-              <div style={{ display: "flex", alignItems: "center" }}>
-                <span style={{ fontSize: "0.85rem", marginRight: 8 }}>
-                  {ch.icon}
-                </span>
-                <span
-                  style={{
-                    fontSize: "0.82rem",
-                    color: activeChapter === ci ? ch.color : "#999",
-                    fontWeight: activeChapter === ci ? "bold" : "normal",
-                  }}
-                >
-                  {ch.title}
-                </span>
+          <div className="flex h-full min-h-screen flex-col">
+            <div className="border-b border-slate-800 px-4 py-4 lg:px-5">
+              <div className="text-xs uppercase tracking-[0.32em] text-slate-500">
+                MBBS Physiology
               </div>
-              <span
-                style={{
-                  fontSize: "0.7rem",
-                  color: "#666",
-                  transform: expandedChapters.includes(ci)
-                    ? "rotate(90deg)"
-                    : "rotate(0deg)",
-                  transition: "transform 0.2s",
-                }}
-              >
-                ▶
-              </span>
+              <div className="mt-2 text-lg font-semibold text-sky-300">
+                Complete Guide
+              </div>
             </div>
-            {expandedChapters.includes(ci) && (
-              <div
-                style={{
-                  background: "rgba(255,255,255,0.02)",
-                  borderLeft: `1px solid ${ch.color}44`,
-                  marginLeft: 14,
-                  paddingLeft: 10,
-                  transition: "all 0.3s ease-out",
-                  maxHeight: expandedChapters.includes(ci) ? "500px" : "0",
-                  overflow: "hidden",
-                }}
-              >
-                {ch.sections.map((s, si) => (
-                  <div
-                    key={si}
+
+            <nav className="overflow-y-auto px-2 py-3 lg:px-4">
+              {chapters.map((ch, ci) => (
+                <div key={ch.id} className="mb-1">
+                  <button
+                    type="button"
                     onClick={() => {
-                      setActiveSection(si);
+                      setActiveChapter(ci);
+                      setActiveSection(0);
                       setShowSummary(false);
-                      if (!expandedChapters.includes(ci)) {
+                      if (expandedChapters.includes(ci)) {
+                        setExpandedChapters(
+                          expandedChapters.filter((i) => i !== ci),
+                        );
+                      } else {
                         setExpandedChapters([...expandedChapters, ci]);
                       }
+                      // On mobile, close sidebar so content is visible
+                      closeSidebarOnMobile();
                     }}
+                    className={`flex w-full items-center justify-between gap-2 rounded-r-full px-4 py-3 text-left text-sm transition-all duration-200 ${
+                      activeChapter === ci
+                        ? "bg-slate-800 text-white"
+                        : "text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+                    }`}
                     style={{
-                      padding: "6px 10px",
-                      cursor: "pointer",
-                      fontSize: "0.76rem",
-                      color:
-                        activeSection === si && !showSummary ? "#fff" : "#888",
-                      background:
-                        activeSection === si && !showSummary
-                          ? `rgba(${hexToRgb(ch.color)}, 0.1)`
-                          : "transparent",
-                      borderRadius: 4,
-                      margin: "2px 0",
                       borderLeft:
-                        activeSection === si && !showSummary
-                          ? `2px solid ${ch.color}`
-                          : "2px solid transparent",
-                      transition: "all 0.2s",
+                        activeChapter === ci
+                          ? `4px solid ${ch.color}`
+                          : "4px solid transparent",
                     }}
                   >
-                    {s.title}
-                  </div>
-                ))}
-                <div
-                  onClick={() => {
-                    setShowSummary(true);
-                    if (!expandedChapters.includes(ci)) {
-                      setExpandedChapters([...expandedChapters, ci]);
-                    }
-                  }}
-                  style={{
-                    padding: "6px 10px",
-                    cursor: "pointer",
-                    fontSize: "0.76rem",
-                    color: showSummary ? "#ffd166" : "#888",
-                    background: showSummary
-                      ? "rgba(255,209,102,0.08)"
-                      : "transparent",
-                    borderRadius: 4,
-                    margin: "2px 0",
-                    borderLeft: showSummary
-                      ? "2px solid #ffd166"
-                      : "2px solid transparent",
-                    transition: "all 0.2s",
-                  }}
-                >
-                  📋 Chapter Summary
-                </div>
-              </div>
-            )}
-          </div>
-        ))}
-      </div>
+                    <span className="inline-flex items-center gap-2">
+                      <span className="text-base">{ch.icon}</span>
+                      <span className="font-medium">{ch.title}</span>
+                    </span>
+                    <FaChevronRight
+                      className={`text-slate-500 transition-transform duration-300 ease-in-out ${
+                        expandedChapters.includes(ci) ? "rotate-90" : "rotate-0"
+                      }`}
+                      size={10}
+                    />
+                  </button>
 
-      {/* Main Content */}
-      <div
-        style={{
-          flex: 1,
-          display: "flex",
-          flexDirection: "column",
-          overflow: "hidden",
-        }}
-      >
-        {/* Header */}
-        <div
-          style={{
-            padding: "12px 20px",
-            background: "#161b22",
-            borderBottom: "1px solid rgba(255,255,255,0.07)",
-            display: "flex",
-            alignItems: "center",
-            gap: 12,
-          }}
-        >
-          <button
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            style={{
-              background: "none",
-              border: "none",
-              color: "#666",
-              cursor: "pointer",
-              fontSize: "1.1rem",
-              padding: 0,
-            }}
-          >
-            ☰
-          </button>
-          <span style={{ fontSize: "1.4rem" }}>{chapter.icon}</span>
-          <div>
-            <div
-              style={{
-                fontSize: "0.65rem",
-                color: "#666",
-                letterSpacing: 2,
-                textTransform: "uppercase",
-              }}
-            >
-              {chapter.title}
-            </div>
-            <div
-              style={{
-                fontSize: "1rem",
-                fontWeight: "bold",
-                color: chapter.color,
-              }}
-            >
-              {showSummary ? "Chapter Summary" : section.title}
-            </div>
-          </div>
-          <div style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
-            {activeSection > 0 && !showSummary && (
-              <button
-                onClick={() => setActiveSection((s) => s - 1)}
-                style={{
-                  background: "rgba(255,255,255,0.05)",
-                  border: "1px solid rgba(255,255,255,0.1)",
-                  color: "#999",
-                  padding: "5px 12px",
-                  borderRadius: 6,
-                  cursor: "pointer",
-                  fontSize: "0.8rem",
-                }}
-              >
-                ← Prev
-              </button>
-            )}
-            {!showSummary && activeSection < chapter.sections.length - 1 && (
-              <button
-                onClick={() => setActiveSection((s) => s + 1)}
-                style={{
-                  background: chapter.color + "22",
-                  border: `1px solid ${chapter.color}44`,
-                  color: chapter.color,
-                  padding: "5px 12px",
-                  borderRadius: 6,
-                  cursor: "pointer",
-                  fontSize: "0.8rem",
-                }}
-              >
-                Next →
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Content Area */}
-        <div style={{ flex: 1, overflowY: "auto", padding: "20px 24px" }}>
-          {showSummary ? (
-            <div>
-              <div style={{ marginBottom: 20 }}>
-                <div
-                  style={{
-                    fontSize: "1.1rem",
-                    color: "#ffd166",
-                    fontWeight: "bold",
-                    marginBottom: 12,
-                  }}
-                >
-                  ⭐ Key Points
-                </div>
-                <div
-                  style={{ display: "flex", flexDirection: "column", gap: 8 }}
-                >
-                  {chapter.summary.keyPoints.map((pt, i) => (
+                  {expandedChapters.includes(ci) && (
                     <div
-                      key={i}
+                      className="mt-1 space-y-1 rounded-2xl bg-slate-950/50 px-3 py-3"
                       style={{
-                        display: "flex",
-                        gap: 10,
-                        background: "rgba(255,255,255,0.03)",
-                        padding: "8px 12px",
-                        borderRadius: 6,
-                        borderLeft: `3px solid ${chapter.color}`,
+                        animation: "fadeInDown 0.2s ease-out",
                       }}
                     >
-                      <span
-                        style={{
-                          color: chapter.color,
-                          fontWeight: "bold",
-                          minWidth: 20,
+                      {ch.sections.map((s, si) => (
+                        <button
+                          key={si}
+                          type="button"
+                          onClick={() => {
+                            setActiveSection(si);
+                            setShowSummary(false);
+                            if (!expandedChapters.includes(ci)) {
+                              setExpandedChapters([...expandedChapters, ci]);
+                            }
+                            closeSidebarOnMobile();
+                          }}
+                          className={`block w-full rounded-2xl px-3 py-2 text-sm text-left transition-all duration-200 ${
+                            activeSection === si &&
+                            activeChapter === ci &&
+                            !showSummary
+                              ? "bg-slate-800 text-slate-100"
+                              : "text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+                          }`}
+                          style={
+                            activeSection === si &&
+                            activeChapter === ci &&
+                            !showSummary
+                              ? { borderLeft: `3px solid ${ch.color}` }
+                              : { borderLeft: "3px solid transparent" }
+                          }
+                        >
+                          {s.title}
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setShowSummary(true);
+                          if (!expandedChapters.includes(ci)) {
+                            setExpandedChapters([...expandedChapters, ci]);
+                          }
+                          closeSidebarOnMobile();
                         }}
+                        className={`flex w-full items-center gap-2 rounded-2xl px-3 py-2 text-sm text-left transition-all duration-200 ${
+                          showSummary && activeChapter === ci
+                            ? "bg-slate-800 text-slate-100"
+                            : "text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+                        }`}
+                        style={
+                          showSummary && activeChapter === ci
+                            ? { borderLeft: "3px solid #facc15" }
+                            : { borderLeft: "3px solid transparent" }
+                        }
                       >
-                        {i + 1}.
-                      </span>
-                      <span
-                        style={{
-                          color: "#e0e0e0",
-                          fontSize: "0.88rem",
-                          lineHeight: 1.6,
-                        }}
-                      >
-                        {pt}
-                      </span>
+                        <FaListAlt size={11} className="text-amber-400 shrink-0" />
+                        Chapter Summary
+                      </button>
                     </div>
-                  ))}
+                  )}
                 </div>
+              ))}
+            </nav>
+          </div>
+        </aside>
+
+        <main className="flex min-h-screen flex-1 flex-col overflow-hidden w-0">
+          <header className="flex items-center gap-3 border-b border-slate-800 bg-slate-950 px-4 py-3 sm:px-6">
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              className="shrink-0 inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-700 bg-slate-900 text-slate-300 transition-all duration-200 hover:border-slate-500 hover:text-slate-100 hover:bg-slate-800 active:scale-95"
+              aria-label="Toggle sidebar"
+            >
+              <FaBars size={14} />
+            </button>
+            <span className="shrink-0 text-xl">{chapter.icon}</span>
+            <div className="min-w-0 flex-1">
+              <div className="text-xs uppercase tracking-[0.32em] text-slate-500 truncate">
+                {chapter.title}
               </div>
-              <div>
-                <div
-                  style={{
-                    fontSize: "1.1rem",
-                    color: "#ffd166",
-                    fontWeight: "bold",
-                    marginBottom: 12,
-                  }}
-                >
-                  🔢 Important Numbers
-                </div>
-                <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns:
-                      "repeat(auto-fill, minmax(200px, 1fr))",
-                    gap: 10,
-                  }}
-                >
-                  {chapter.summary.importantNumbers.map((num, i) => (
-                    <div
-                      key={i}
-                      style={{
-                        background: `${chapter.color}11`,
-                        border: `1px solid ${chapter.color}33`,
-                        borderRadius: 8,
-                        padding: "10px 12px",
-                      }}
-                    >
-                      <div
-                        style={{
-                          fontSize: "0.72rem",
-                          color: "#888",
-                          marginBottom: 4,
-                        }}
-                      >
-                        {num.label}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: "1rem",
-                          fontWeight: "bold",
-                          color: chapter.color,
-                        }}
-                      >
-                        {num.value}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div>
               <div
-                style={{
-                  background: "#161b22",
-                  borderRadius: 10,
-                  padding: "16px 20px",
-                  marginBottom: 16,
-                  border: "1px solid rgba(255,255,255,0.06)",
-                }}
+                className="text-sm font-semibold truncate"
+                style={{ color: chapter.color }}
               >
-                <MarkdownRenderer text={section.content} />
+                {showSummary ? "Chapter Summary" : section.title}
               </div>
-              {section.clinical && (
-                <div
+            </div>
+            <div className="shrink-0 flex gap-2">
+              {activeSection > 0 && !showSummary && (
+                <button
+                  type="button"
+                  onClick={() => setActiveSection((s) => s - 1)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-3 py-1.5 text-sm text-slate-300 transition-all duration-200 hover:border-slate-500 hover:text-slate-100 hover:bg-slate-800 active:scale-95"
+                >
+                  <FaArrowLeft size={11} /> Prev
+                </button>
+              )}
+              {!showSummary && activeSection < chapter.sections.length - 1 && (
+                <button
+                  type="button"
+                  onClick={() => setActiveSection((s) => s + 1)}
+                  className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-semibold transition-all duration-200 active:scale-95"
                   style={{
-                    background: "rgba(230,57,70,0.08)",
-                    border: "1px solid rgba(230,57,70,0.25)",
-                    borderRadius: 10,
-                    padding: "14px 18px",
+                    borderColor: chapter.color + "66",
+                    backgroundColor: chapter.color + "22",
+                    color: chapter.color,
                   }}
                 >
-                  <div
-                    style={{
-                      fontSize: "0.85rem",
-                      fontWeight: "bold",
-                      color: "#e63946",
-                      marginBottom: 8,
-                    }}
-                  >
-                    🏥 Clinical Correlations & Applied Aspects
-                  </div>
-                  <div
-                    style={{
-                      fontSize: "0.88rem",
-                      lineHeight: 1.8,
-                      color: "#e0e0e0",
-                    }}
-                  >
-                    {section.clinical.split("\n").map((line, i) =>
-                      line.trim() ? (
-                        <p key={i} style={{ margin: "0.3rem 0" }}>
-                          {renderInline(line)}
-                        </p>
-                      ) : null,
-                    )}
-                  </div>
-                </div>
+                  Next <FaArrowRight size={11} />
+                </button>
               )}
             </div>
-          )}
-        </div>
+          </header>
 
-        {/* Section Navigator */}
-        {!showSummary && (
-          <div
-            style={{
-              padding: "10px 20px",
-              borderTop: "1px solid rgba(255,255,255,0.07)",
-              display: "flex",
-              gap: 6,
-              overflowX: "auto",
-            }}
-          >
-            {chapter.sections.map((s, si) => (
-              <button
-                key={si}
-                onClick={() => {
-                  setActiveSection(si);
-                  setShowSummary(false);
-                }}
-                style={{
-                  padding: "4px 10px",
-                  borderRadius: 20,
-                  border: "none",
-                  cursor: "pointer",
-                  fontSize: "0.72rem",
-                  background:
-                    activeSection === si
-                      ? chapter.color
-                      : "rgba(255,255,255,0.06)",
-                  color: activeSection === si ? "#000" : "#666",
-                  whiteSpace: "nowrap",
-                  fontWeight: activeSection === si ? "bold" : "normal",
-                }}
-              >
-                {s.title}
-              </button>
-            ))}
-            <button
-              onClick={() => setShowSummary(true)}
-              style={{
-                padding: "4px 10px",
-                borderRadius: 20,
-                border: "none",
-                cursor: "pointer",
-                fontSize: "0.72rem",
-                background: showSummary ? "#ffd166" : "rgba(255,255,255,0.06)",
-                color: showSummary ? "#000" : "#666",
-                whiteSpace: "nowrap",
-              }}
-            >
-              📋 Summary
-            </button>
+          <div className="flex flex-1 flex-col overflow-y-auto px-4 py-5 sm:px-6 lg:px-8">
+            {showSummary ? (
+              <div className="space-y-8" style={{ animation: "fadeIn 0.3s ease-out" }}>
+                <section className="space-y-4 rounded-3xl border border-slate-800 bg-slate-900/90 p-6 shadow-2xl shadow-slate-950/40">
+                  <div className="flex items-center gap-2 text-lg font-semibold uppercase tracking-[0.2em] text-amber-300">
+                    <FaStar size={16} className="text-amber-400" />
+                    Key Points
+                  </div>
+                  <div className="space-y-3">
+                    {chapter.summary.keyPoints.map((pt, i) => (
+                      <div
+                        key={i}
+                        className="rounded-2xl border-l-4 border-sky-500 bg-slate-950/70 px-4 py-3 text-sm text-slate-300 shadow-sm shadow-slate-950/30 transition-all duration-200 hover:bg-slate-900/80"
+                        style={{ animationDelay: `${i * 40}ms`, animation: "slideInLeft 0.3s ease-out both" }}
+                      >
+                        <span className="mr-3 font-semibold text-slate-100">
+                          {i + 1}.
+                        </span>
+                        <span>{pt}</span>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+
+                <section className="space-y-4 rounded-3xl border border-slate-800 bg-slate-900/90 p-6 shadow-2xl shadow-slate-950/40">
+                  <div className="flex items-center gap-2 text-lg font-semibold uppercase tracking-[0.2em] text-amber-300">
+                    <FaHashtag size={15} className="text-amber-400" />
+                    Important Numbers
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {chapter.summary.importantNumbers.map((num, i) => (
+                      <div
+                        key={i}
+                        className="rounded-3xl border border-slate-800 bg-slate-950/80 p-4 transition-all duration-200 hover:border-slate-600 hover:bg-slate-900/60"
+                        style={{ animationDelay: `${i * 50}ms`, animation: "fadeIn 0.4s ease-out both" }}
+                      >
+                        <div className="text-xs uppercase tracking-[0.18em] text-slate-500">
+                          {num.label}
+                        </div>
+                        <div
+                          className="mt-2 text-base font-semibold"
+                          style={{ color: chapter.color }}
+                        >
+                          {num.value}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </section>
+              </div>
+            ) : (
+              <div className="space-y-6" style={{ animation: "fadeIn 0.3s ease-out" }}>
+                <section className="rounded-3xl border border-slate-800 bg-slate-900/90 p-6 shadow-2xl shadow-slate-950/40">
+                  <MarkdownRenderer text={section.content} />
+                </section>
+
+                {section.clinical && (
+                  <section className="rounded-3xl border border-rose-600/30 bg-rose-500/5 p-6">
+                    <div className="mb-4 flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.18em] text-rose-300">
+                      <FaHospital size={14} className="text-rose-400" />
+                      Clinical Correlations &amp; Applied Aspects
+                    </div>
+                    <div className="space-y-3 text-sm leading-7 text-slate-300">
+                      {section.clinical
+                        .split("\n")
+                        .map((line, i) =>
+                          line.trim() ? (
+                            <p key={i}>{renderInline(line)}</p>
+                          ) : null,
+                        )}
+                    </div>
+                  </section>
+                )}
+              </div>
+            )}
           </div>
-        )}
+
+          <div className="border-t border-slate-800 bg-slate-950 px-4 py-3 overflow-x-auto sm:px-6">
+            <div className="flex gap-2 min-w-max">
+              {chapter.sections.map((s, si) => (
+                <button
+                  key={si}
+                  type="button"
+                  onClick={() => {
+                    setActiveSection(si);
+                    setShowSummary(false);
+                  }}
+                  className={`shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-200 whitespace-nowrap active:scale-95 ${
+                    activeSection === si && !showSummary
+                      ? "bg-slate-100 text-slate-950 shadow-md"
+                      : "bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-slate-100"
+                  }`}
+                >
+                  {s.title}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => setShowSummary(true)}
+                className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-200 whitespace-nowrap active:scale-95 ${
+                  showSummary
+                    ? "bg-amber-300 text-slate-950 shadow-md"
+                    : "bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-slate-100"
+                }`}
+              >
+                <FaBookOpen size={10} />
+                Summary
+              </button>
+            </div>
+          </div>
+        </main>
       </div>
     </div>
   );
